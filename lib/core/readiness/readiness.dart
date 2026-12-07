@@ -138,11 +138,12 @@ class ReadinessService {
       ),
       ReadinessCheck(
         item: ReadinessItem.notifications,
-        severity: ReadinessSeverity.blocking,
-        title: 'Notifications allowed',
-        why: 'This is how the app reminds you to start the run.',
+        severity: ReadinessSeverity.advisory,
+        title: 'Trip notifications (optional)',
+        why: 'Turn on reminders for upcoming trips if you want them. '
+            'You can continue without notifications.',
         passed: notifications,
-        fixLabel: isIOS ? 'Continue' : 'Allow',
+        fixLabel: 'Enable',
       ),
       if (isAndroid) ReadinessCheck(
         item: ReadinessItem.alarmChannel,

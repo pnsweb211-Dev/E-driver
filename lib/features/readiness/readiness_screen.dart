@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/push/driver_push.dart';
 import '../../core/readiness/readiness.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -75,6 +76,16 @@ class _ReadinessScreenState extends ConsumerState<ReadinessScreen>
     }
 
     await _evaluate();
+
+    // The user explicitly chose Enable on the notification row. Starting FCM
+    // here is allowed, but it must never prompt automatically on sign-in.
+    if (mounted &&
+        check.item == ReadinessItem.notifications &&
+        _report?.checks.any(
+              (c) => c.item == ReadinessItem.notifications && c.passed,
+            ) == true) {
+      await DriverPush.start();
+    }
   }
 
   /// The honest version of an unverifiable check: ask, and record the answer.
@@ -270,10 +281,12 @@ class _CheckRow extends StatelessWidget {
                       fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
                 ),
                 if (!check.passed && check.severity != ReadinessSeverity.blocking)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'You can continue, but tracking may be unreliable.',
+                      check.item == ReadinessItem.notifications
+                          ? 'Optional: you can continue without reminders.'
+                          : 'You can continue, but tracking may be unreliable.',
                       style: TextStyle(fontSize: 11.5, color: AppColors.textMuted),
                     ),
                   ),

@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../alarms/alarm_service.dart';
+import '../readiness/notification_permission.dart';
 import '../alarms/alarm_sync.dart';
 import '../api/driver_api.dart';
 import '../../services/api_service.dart';
@@ -134,15 +135,15 @@ class DriverPush {
   /// prerequisite for them, and a Firebase failure must not stop a bus being
   /// tracked.
   static Future<bool> start() async {
-    if (_started) return true;
-
     try {
+      // Never show an unsolicited OS permission prompt. The user opts in by
+      // tapping Enable on the phone setup screen, or in system Settings.
+      // Denying notifications must never block access to the driver dashboard.
+      if (!await NotificationPermission.isGranted()) return false;
+      if (_started) return true;
       if (!await _ensureFirebase()) return false;
 
       final messaging = FirebaseMessaging.instance;
-
-      await messaging.requestPermission();
-
       final token = await messaging.getToken();
       if (token != null) await _register(token);
 
